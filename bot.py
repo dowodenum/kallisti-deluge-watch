@@ -6,6 +6,7 @@ The directory is always appended to BASE_DIR and must not contain spaces.
 With no directory, the download goes to BASE_DIR itself.
 
 Needs only Python 3 and deluge-console.
+Settings are read from bot.env, next to this script.
 """
 import json
 import logging
@@ -17,6 +18,19 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+
+def load_env(path):
+    """Read KEY=value lines; variables already set in the shell take priority."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and not key.startswith("#"):
+            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+load_env(Path(__file__).resolve().with_name("bot.env"))
 
 
 def env(name, default=None):
@@ -31,7 +45,7 @@ TOKEN = env("KALLISTI_TOKEN")
 CHANNEL = env("KALLISTI_CHANNEL").lstrip("#")
 OWNER = env("KALLISTI_OWNER")            # your account name
 DELUGE_PORT = int(env("DELUGE_PORT", "58846"))
-BASE_DIR = os.path.realpath(os.path.expanduser(env("BASE_DIR", "/home/user/downloads")))
+BASE_DIR = os.path.realpath(os.path.expanduser(env("BASE_DIR", "/home/user/Downloads/")))
 STATE = Path(os.path.expanduser(env("STATE_FILE", "~/.kallisti-deluge-bot.state")))
 
 log = logging.getLogger("bot")
