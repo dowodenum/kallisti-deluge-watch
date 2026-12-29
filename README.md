@@ -11,4 +11,5 @@ Meant for personal use: Only supports one user to listen to. Only adds to a loca
 
 ## Tested on:
 `deluged` 2.2.0
+
 `python3` 3.14.0
